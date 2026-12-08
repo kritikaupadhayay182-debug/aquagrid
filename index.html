@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project AquaGrid - Household Water Use and Drip Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f0f9fa;color:#1a1a1a;line-height:1.4}
+header{background:#0e7490;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+label{display:block;margin:10px 0 4px;font-size:.9rem}
+input{width:100%;padding:6px;font-size:.95rem;border:1px solid #cbd5e1;border-radius:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1 1 200px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #eee;padding:6px;text-align:left}
+.big{font-size:1.2rem;font-weight:700;color:#0e7490}
+</style>
+</head>
+<body>
+<header>
+<h1>Household Water Use and Drip Calculator</h1>
+<p>Project AquaGrid - estimates a household's daily and monthly water use, including a small drip-watered garden (sample rates)</p>
+</header>
+<main>
+<div class="card note"><strong>Sample rates, not a bill.</strong> The per-person and per-square-metre figures are example values. Use your own meter reading to check real use. Nothing is saved.</div>
+
+<div class="card">
+<div class="row">
+<div><label for="ppl">People in the home (sample)</label><input id="ppl" type="number" min="1" step="1" value="4" oninput="calc()"></div>
+<div><label for="lpd">Indoor use per person per day (litres, sample)</label><input id="lpd" type="number" min="0" step="5" value="90" oninput="calc()"></div>
+<div><label for="garden">Garden area on drip (m², sample)</label><input id="garden" type="number" min="0" step="1" value="20" oninput="calc()"></div>
+<div><label for="drip">Drip water per m² per day (litres, sample)</label><input id="drip" type="number" min="0" step="0.5" value="2" oninput="calc()"></div>
+</div>
+<div class="row">
+<div><label for="days">Days of garden watering per week (sample)</label><input id="days" type="number" min="0" max="7" step="1" value="5" oninput="calc()"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Result (sample)</h3>
+<p class="big" id="main" aria-live="polite"></p>
+<table><tbody id="out"></tbody></table>
+</div>
+
+<div class="card">
+<h3>Ways to save (general tips)</h3>
+<ul>
+<li>Water the garden early in the morning or late in the evening so less evaporates.</li>
+<li>Fix dripping taps and running toilet cisterns; a small leak can waste many litres a day.</li>
+<li>Use a bucket for washing vegetables and a mug for brushing teeth.</li>
+</ul>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function n(id) { return Math.max(0, parseFloat($(id).value) || 0); }
+function calc() {
+  const ppl = n('ppl'), lpd = n('lpd'), garden = n('garden'), drip = n('drip'), days = Math.min(7, n('days'));
+  const indoor = ppl * lpd;                              // litres per day
+  const gardenDay = garden * drip * (days / 7);          // average litres per day across the week
+  const total = indoor + gardenDay;
+  $('main').textContent = 'About ' + Math.round(total).toLocaleString() + ' litres a day (sample).';
+  $('out').innerHTML =
+    '<tr><td>Indoor use per day (litres)</td><td>' + Math.round(indoor).toLocaleString() + '</td></tr>' +
+    '<tr><td>Garden drip use per day, averaged over the week (litres)</td><td>' + Math.round(gardenDay).toLocaleString() + '</td></tr>' +
+    '<tr><td>Total per day (litres)</td><td>' + Math.round(total).toLocaleString() + '</td></tr>' +
+    '<tr><td>Total per month, 30 days (litres)</td><td>' + Math.round(total * 30).toLocaleString() + '</td></tr>' +
+    '<tr><td>Per person per day (litres)</td><td>' + (ppl > 0 ? Math.round(total / ppl) : 0) + '</td></tr>';
+}
+calc();
+</script>
+</body>
+</html>
